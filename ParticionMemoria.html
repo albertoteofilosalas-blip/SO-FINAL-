@@ -1,0 +1,205 @@
+<!--
+PLANTILLA FUENTE PARA SIMULAR LA MEMORIA
+
+  Alterar este Codigo
+
+  . En la parte superior de la tabla debe entrar una cola de procesos
+
+  ═════════════════════
+   COLA DE PROCESOS: ad
+  ═════════════════════
+   Los procesos, siempre estan llegando (compitiendo por asignacion de memoria) 
+   o saliendo (liberar memoria). Usar otro temporizador
+          ─┐         ┌─
+           ├─────────┤
+           │ Proceso │
+           ├─────────┤
+           │ Proceso │
+           ├─────────┤
+           │ Proceso │
+           ├─────────┤
+           │ Proceso │
+           ├─────────┤
+           │ Proceso │
+           └─────────┘
+
+   
+  ════════════
+   MEMORIA: 256 Gb
+  ════════════
+          1           2          3          4          5
+  ┌──────────────┬────────┬──────────────┬──────┬────────────────────┐
+  │              │        │              │      │                    │
+  │    Bloque    │ Bloque │    Bloque    │Bloque│    Bloque          │
+  │              │        │              │      │                    │
+  └──────────────┴────────┴──────────────┴──────┴────────────────────┘
+         40Gb       32Gb       48Gb        28Gb          108Gb
+
+ 
+
+  . La Unidad es 256 Gb (no bytes, ya que ocupa espacio en la pantalla)
+  . La cantidad maxima de bloques es T=9
+  . La cantidad de bloques debe ser >= 3:     3, 4, 5, 6, 7, 8 o 9
+  . El tamaño de los bloques debe ser multiplo de 1Gb, tal como 8Gb, 36Gb, 120Gb, etc...
+  . La sumatoria de los bloques debe ser igual al tamaño de la memoria: 256 Gb
+    EJEMPLO: Con 3 bloques: 60Gb, 120Gb, 76Gb  ===>  suman 256Gb
+             Con 8 bloques: 40Gb, 24Gb, 58Gb, 30Gb, 16Gb, 28Gb, 32Gb, 28Gb  ===>  suman 256Gb
+-->
+
+<html>
+
+<head>
+</head>
+
+<body>
+<script>
+    //=====================================================================================
+    function PrintText(FONT,TEXT) {
+        return "<font face='" + FONT[0] + "' color=" + FONT[1] + " size=" + FONT[2] + ">" +
+                TEXT + 
+                "</font>";
+    }
+    //=====================================================================================
+    function VerResumen(TOTAL_GB,N) {
+        document.write("<BR><HR>");
+        document.write("<H1>RESUMEN</H1>");
+        document.write("<table cellpadding=7 cellspacing=3 bordercolor=#000000 border=0>");
+
+
+        document.write("<tr><td>");
+        document.write(PrintText(['Calibri','#000000',5],"Tamaño de Memoria"));
+        document.write("</td>");
+
+        document.write("<td>");
+        document.write(PrintText(['Verdana','#000000',5],TOTAL_GB));
+        document.write("</td></tr>");
+
+
+        document.write("<tr><td>");
+        document.write(PrintText(['Calibri','#000000',5],"Cantidad de Bloques"));
+        document.write("</td>");
+
+        document.write("<td>");
+        document.write(PrintText(['Verdana','#000000',5],N));
+        document.write("</td></tr>");
+
+        document.write("</table>");
+    }
+
+    //=====================================================================================
+    function AsignacionMemoria(T) {
+    TOTAL_GB = 256;   // 256 GB de memoria total
+    N = Math.floor(3 + Math.random()*(T-2));  // número de particiones N={3,4,5,6,7,8,9}
+    E = Array(N);
+    S = 0;
+
+    for (k = 0; k <= N-1; k++) { 
+        if (k < N-1) {
+            maxPermitido = TOTAL_GB - S - (N - 1 - k);
+            E[k] = Math.floor(Math.random() * maxPermitido) + 1; 
+            S = S + E[k];
+        } else {
+            E[k] = TOTAL_GB - S;
+        }
+    }
+    S = TOTAL_GB;   
+    
+    /*function AsignacionMemoria(T) {
+       // UNIDAD      =  2**30  //1 Gb: 1 GigaByte (no es necesario porque no estamos trabajando con bytes)
+        TOTAL_GB =  256;  //256 Gb: Tamaño en Bytes de la Memoria
+        N = Math.floor(3 + Math.random()*(T-2)); //Total de particiones
+        E = Array(N);
+        S = 0;
+
+        for(k=0;k<=N-1;k++) {
+            if (k<N-1){
+            E[k] = Math.floor(Math.random()*T)+1;     
+            S = S + E[k];
+        }
+
+        //A CAMBIAR; tiene que ser de minimo 1Gb (y tiene que sumar 256Gb)
+        /*
+        for(k=0;k<=N-1;k++) {
+          //E[k] = 100*(Math.random()*T).toFixed(0);
+            E[k] = 100*Math.floor(Math.random()*T);     
+            S = S + E[k];
+        }
+        */
+        document.write(PrintText(['Verdana','#0000FF',7],"Asignacion de Memoria") + "<BR>");
+        document.write("<BR><BR>");
+        document.write(PrintText(['Tahoma','#FF0000',6],"Cola de Procesos") + "<BR>");
+        document.write("<HR>");
+
+        document.write("<BR>");
+        document.write("<BR>");
+        document.write("<BR>");
+        document.write("<BR>");
+        document.write("<BR>");
+        document.write("<BR>");
+
+
+
+        document.write(PrintText(['Tahoma','#FF0000',6],"Particionamiento Dinamico") + "<BR>");
+        document.write("<HR>");
+
+        document.write("<table width=100% cellpadding=7 cellspacing=0 border=0>");
+        document.write("<tr>");
+        for(k=0;k<=N-1;k++) {
+            document.write("<td align=center width=" + 100*(E[k]/S) + "%>");
+            document.write(PrintText(['Verdana','#000000',5],k+1));
+            document.write("</td>");
+        }
+        document.write("</tr>");
+        document.write("</table>");
+
+        document.write("<table width=100% cellpadding=7 cellspacing=0 bordercolor=#000000 border=2>");
+        document.write("<tr>");
+        for(k=0;k<=N-1;k++) {
+            P = Math.floor(Math.random()*COLOR.length);
+            document.write("<td align=center bgcolor=" + COLOR[P] + " width=" + 100*(E[k]/S) + "%>");
+            /*document.write("<font face='Verdana' color=#000000 size=5>");
+            document.write("Block<BR>");
+            document.write(k+1);
+            document.write("<BR>Size: " + E[k]);
+            document.write("</font>");*/
+            document.write("<br><br><br><br>");
+            document.write("</td>");
+        }
+        document.write("</tr>");
+        document.write("</table>");
+
+        document.write("<table width=100% cellpadding=7 cellspacing=0 border=0>");
+        document.write("<tr>");
+        for(k=0;k<=N-1;k++) {
+            document.write("<td align=center width=" + 100*(E[k]/S) + "%>");
+            document.write(PrintText(['Verdana','#000000',5],E[k]));
+            document.write("</td>");
+        }
+        document.write("</tr>");
+        document.write("</table>");
+
+
+
+        VerResumen(TOTAL_GB,N);
+    }
+    //=====================================================================================
+    //MODULO PRINCIPAL
+    //=====================================================================================
+    COLOR = ["#40E0D0","#4169E1","#48D1CC","#5F9EA0","#6495ED","#66CDAA","#7FFFD4","#8FBC8F","#9ACD32","#A52A2A","#B0E0E6","#BC8F8F","#E9967A","#EE82EE","#F0E68C","#F4A460","#F5F5DC","#FFE4C4","#FFEBCD","#FFF8DC"];
+    T = 9;  //Total maximo de particiones
+    AsignacionMemoria(T);
+    //=====================================================================================
+    //Esta funcion carga la tabla cada 1000 ms
+    cc = 0;
+    const DELAY = setInterval(() => {
+       cc++;
+       window.location.reload();
+     //if (cc === 100) {
+     //   clearInterval(DELAY);
+     //}
+   }, 3000);
+    //=====================================================================================
+
+</script>
+</body>
+</html>

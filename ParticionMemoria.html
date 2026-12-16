@@ -185,7 +185,7 @@ PLANTILLA FUENTE PARA SIMULAR LA MEMORIA
         */
     VerResumen(TOTAL_GB,N);
     }
-        //FUNCIÓN NUEVA: recibe los tamaños y redibuja en el <div>
+    //FUNCIÓN NUEVA: recibe los tamaños y redibuja en el <div>
     function DibujarDesdeDatos(E, S, N) {
      let html = "";
 
@@ -253,17 +253,60 @@ PLANTILLA FUENTE PARA SIMULAR LA MEMORIA
         }
         return E;
     }
+
+    const CONFIGURACIONES = [
+    { id: "C1", bloques: 3, duracionMin: 5  },
+    { id: "C2", bloques: 9, duracionMin: 12 },
+    { id: "C3", bloques: 4, duracionMin: 7  },
+    { id: "C4", bloques: 7, duracionMin: 15 },
+    { id: "C5", bloques: 5, duracionMin: 9  }
+    ];
+
+    let iConfig = 0;   // índice de la configuración actual (empieza en C1)
+
+    const ESCALA_TIEMPO = 1;   // 1 min simulado = 1 s real (para pruebas)
+
+    function cargarConfiguracion(idx) {
+        iConfig = idx;
+        const cfg = CONFIGURACIONES[idx];
+
+        const N = cfg.bloques;
+        const E = generarTamaños(N);
+        const S = 256;
+
+        DibujarDesdeDatos(E, S, N);
+
+        console.log("Entra " + cfg.id + ": " + cfg.bloques + " bloques, " + cfg.duracionMin + " min");
+    }
+
+    let segundosTranscurridos = 0;
+    function iniciarTemporizadorConfig() {
+        setInterval(() => {
+            const cfg = CONFIGURACIONES[iConfig];
+            segundosTranscurridos++;
+
+            if (segundosTranscurridos >= cfg.duracionMin * ESCALA_TIEMPO) {
+                segundosTranscurridos = 0;
+                const siguiente = (iConfig + 1) % CONFIGURACIONES.length;
+                cargarConfiguracion(siguiente);
+            }
+        }, 1000);
+    }
+
+
+
     //=====================================================================================
     //MODULO PRINCIPAL
     //=====================================================================================
     COLOR = ["#40E0D0","#4169E1","#48D1CC","#5F9EA0","#6495ED","#66CDAA","#7FFFD4","#8FBC8F","#9ACD32","#A52A2A","#B0E0E6","#BC8F8F","#E9967A","#EE82EE","#F0E68C","#F4A460","#F5F5DC","#FFE4C4","#FFEBCD","#FFF8DC"];
     T = 9;  //Total maximo de particiones
-    AsignacionMemoria(T);              // genera E, S, N (globales)
-    DibujarDesdeDatos(E, S, N);        
+                // si ya tienes esta función
+    cargarConfiguracion(0);        // arranca en C1
+    iniciarTemporizadorConfig();       
     //=====================================================================================
     //=====================================================================================
     //Esta funcion carga la tabla cada 1000 ms
-    cc = 0;
+    /*cc = 0;
     const DELAY = setInterval(() => {
        cc++;
        window.location.reload();
@@ -272,7 +315,7 @@ PLANTILLA FUENTE PARA SIMULAR LA MEMORIA
      //}
    }, 3000);
     //=====================================================================================
-
+*/
 </script>
 </body>
 </html>

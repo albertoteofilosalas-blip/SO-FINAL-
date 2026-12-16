@@ -50,6 +50,7 @@ PLANTILLA FUENTE PARA SIMULAR LA MEMORIA
 
 <head>
 </head>
+<div id="memoria"></div>
 
 <body>
 <script>
@@ -103,6 +104,7 @@ PLANTILLA FUENTE PARA SIMULAR LA MEMORIA
         }
     }
     S = TOTAL_GB;   
+        return { E, S, N };  
     
     /*function AsignacionMemoria(T) {
        // UNIDAD      =  2**30  //1 Gb: 1 GigaByte (no es necesario porque no estamos trabajando con bytes)
@@ -125,6 +127,7 @@ PLANTILLA FUENTE PARA SIMULAR LA MEMORIA
             S = S + E[k];
         }
         */
+    /*
         document.write(PrintText(['Verdana','#0000FF',7],"Asignacion de Memoria") + "<BR>");
         document.write("<BR><BR>");
         document.write(PrintText(['Tahoma','#FF0000',6],"Cola de Procesos") + "<BR>");
@@ -157,11 +160,13 @@ PLANTILLA FUENTE PARA SIMULAR LA MEMORIA
         for(k=0;k<=N-1;k++) {
             P = Math.floor(Math.random()*COLOR.length);
             document.write("<td align=center bgcolor=" + COLOR[P] + " width=" + 100*(E[k]/S) + "%>");
+
             /*document.write("<font face='Verdana' color=#000000 size=5>");
             document.write("Block<BR>");
             document.write(k+1);
             document.write("<BR>Size: " + E[k]);
-            document.write("</font>");*/
+            document.write("</font>"); 
+
             document.write("<br><br><br><br>");
             document.write("</td>");
         }
@@ -177,17 +182,89 @@ PLANTILLA FUENTE PARA SIMULAR LA MEMORIA
         }
         document.write("</tr>");
         document.write("</table>");
+        */
+    VerResumen(TOTAL_GB,N);
+    }
+        //FUNCIÓN NUEVA: recibe los tamaños y redibuja en el <div>
+    function DibujarDesdeDatos(E, S, N) {
+     let html = "";
+
+     html += PrintText(['Verdana','#0000FF',7],"Asignacion de Memoria") + "<BR>";
+     html += "<BR><BR>";
+     html += PrintText(['Tahoma','#FF0000',6],"Cola de Procesos") + "<BR>";
+     html += "<HR>";
+     html += "<BR><BR><BR><BR><BR><BR>";
+     html += PrintText(['Tahoma','#FF0000',6],"Particionamiento Dinamico") + "<BR>";
+     html += "<HR>";
+
+     // Fila de números de bloque
+     html += "<table width=100% cellpadding=7 cellspacing=0 border=0><tr>";
+     for (let k = 0; k < N; k++) {
+        html += "<td align=center width=" + 100*(E[k]/S) + "%>";
+        html += PrintText(['Verdana','#000000',5], k+1);
+        html += "</td>";
+    }
+     html += "</tr></table>";
+
+     // Fila de bloques de colores
+     html += "<table width=100% cellpadding=7 cellspacing=0 bordercolor=#000000 border=2><tr>";
+     for (let k = 0; k < N; k++) {
+        const P = Math.floor(Math.random() * COLOR.length);
+        html += "<td align=center bgcolor=" + COLOR[P] + " width=" + 100*(E[k]/S) + "%>";
+        html += "<br><br><br><br>";
+        html += "</td>";
+     }
+     html += "</tr></table>";
+
+     // Fila de tamaños
+     html += "<table width=100% cellpadding=7 cellspacing=0 border=0><tr>";
+     for (let k = 0; k < N; k++) {
+        html += "<td align=center width=" + 100*(E[k]/S) + "%>";
+        html += PrintText(['Verdana','#000000',5], E[k] + "Gb");
+        html += "</td>";
+     }
+     html += "</tr></table>";
+
+     // Resumen integrado (sin document.write)
+     html += "<BR><HR><H1>RESUMEN</H1>";
+     html += "<table cellpadding=7 cellspacing=3 bordercolor=#000000 border=0>";
+     html += "<tr><td>" + PrintText(['Calibri','#000000',5],"Tamaño de Memoria") + "</td>";
+     html += "<td>" + PrintText(['Verdana','#000000',5], S) + "</td></tr>";
+     html += "<tr><td>" + PrintText(['Calibri','#000000',5],"Cantidad de Bloques") + "</td>";
+     html += "<td>" + PrintText(['Verdana','#000000',5], N) + "</td></tr>";
+     html += "</table>";
+
+     // Redibuja SOLO el div
+     document.getElementById("memoria").innerHTML = html;
+    }
 
 
 
-        VerResumen(TOTAL_GB,N);
+
+
+    function generarTamaños(N) {
+        const TOTAL_GB = 256;
+        const E = Array(N);
+        let S = 0;
+        for (let k = 0; k <= N - 1; k++) {
+            if (k < N - 1) {
+                const maxPermitido = TOTAL_GB - S - (N - 1 - k);
+                E[k] = Math.floor(Math.random() * maxPermitido) + 1;
+                S = S + E[k];
+            } else {
+                E[k] = TOTAL_GB - S;
+            }
+        }
+        return E;
     }
     //=====================================================================================
     //MODULO PRINCIPAL
     //=====================================================================================
     COLOR = ["#40E0D0","#4169E1","#48D1CC","#5F9EA0","#6495ED","#66CDAA","#7FFFD4","#8FBC8F","#9ACD32","#A52A2A","#B0E0E6","#BC8F8F","#E9967A","#EE82EE","#F0E68C","#F4A460","#F5F5DC","#FFE4C4","#FFEBCD","#FFF8DC"];
     T = 9;  //Total maximo de particiones
-    AsignacionMemoria(T);
+    AsignacionMemoria(T);              // genera E, S, N (globales)
+    DibujarDesdeDatos(E, S, N);        
+    //=====================================================================================
     //=====================================================================================
     //Esta funcion carga la tabla cada 1000 ms
     cc = 0;
